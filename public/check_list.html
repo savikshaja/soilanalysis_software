@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Check List</title>
+  <link rel="stylesheet" href="check_list.css" />
+</head>
+<body>
+  <div class="background">
+    <header>
+      <h1>Check List</h1>
+      <h2>Select which is needed to be analysed!!</h2>
+    </header>
+
+    <section class="checklist-container">
+      <div class="check-box" onclick="toggleBox(this)">
+        <img src="images/pure-water.png" alt="Moisture Icon" class="icon" />
+        <span class="label">Moisture</span>
+        <span class="tick">✅</span>
+      </div>
+      <div class="check-box" onclick="toggleBox(this)">
+        <img src="images/minerals.png" alt="Nutrients Icon" class="icon" />
+        <span class="label">Macro Nutrients</span>
+        <span class="tick">✅</span>
+      </div>
+      <div class="check-box" onclick="toggleBox(this)">
+        <img src="images/ph.png" alt="pH Icon" class="icon" />
+        <span class="label">pH</span>
+        <span class="tick">✅</span>
+      </div>
+    </section>
+  </div>
+
+  <!-- Analyse Button -->
+ <div class="analyze-container">
+  <button class="analyze-button">Analyze</button>
+</div>
+
+  <script>
+    let selectedItems = [];
+
+    function toggleBox(box) {
+      box.classList.toggle("selected");
+      const label = box.querySelector(".label").innerText;
+
+      if (selectedItems.includes(label)) {
+        selectedItems = selectedItems.filter(item => item !== label);
+      } else {
+        selectedItems.push(label);
+      }
+    }
+
+    document.getElementById("analyzeBtn").addEventListener("click", () => {
+      if (selectedItems.length === 0) {
+        alert("Please select at least one item to analyze.");
+        return;
+      }
+
+      const piURL = "http://192.168.1.42:5000/soil-data"; // Replace with your Pi IP
+
+      fetch(piURL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ requested: selectedItems })
+      })
+        .then(res => res.json())
+        .then(data => {
+          localStorage.setItem("soilData", JSON.stringify(data));
+          localStorage.setItem("selectedItems", JSON.stringify(selectedItems));
+          window.location.href = "soil_report.html";
+        })
+        .catch(err => {
+          console.error("Failed to fetch soil data:", err);
+          alert("Could not connect to soil kit. Please check your Raspberry Pi setup.");
+        });
+    });
+  </script>
+</body>
+</html>

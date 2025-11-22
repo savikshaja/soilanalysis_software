@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crop Recommended</title>
+  <link rel="stylesheet" href="crop_result.css" />
+</head>
+<body>
+  <h1 class="page-title">Crop Recommended</h1>
+
+  <div class="info-box">
+    <div class="farmer-section">
+      <img src="images/farmer.png" alt="Farmer" class="farmer-image" />
+      <h3 id="farmer-name">Farmer Name</h3>
+    </div>
+
+    <div class="crop-section">
+      <h2 id="crop-name">Crop Name</h2>
+      <img src="" alt="Crop" class="crop-image" id="crop-img" />
+      <div class="soil-details">
+        <p><strong>pH Level:</strong> <span id="summary-ph"></span></p>
+        <p><strong>Temperature:</strong> <span id="summary-temp"></span> °C</p>
+        <p><strong>Nitrogen:</strong> <span id="summary-n"></span> ppm</p>
+        <p><strong>Potassium:</strong> <span id="summary-k"></span> ppm</p>
+        <p><strong>Phosphorus:</strong> <span id="summary-p"></span> ppm</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const crops = JSON.parse(localStorage.getItem("recommendedCrops")) || [];
+    const farmerName = localStorage.getItem("farmerName") || "Unknown Farmer";
+
+    document.getElementById("farmer-name").textContent = farmerName;
+
+    document.getElementById("summary-ph").textContent = localStorage.getItem("userPH");
+    document.getElementById("summary-temp").textContent = localStorage.getItem("userTemp");
+    document.getElementById("summary-n").textContent = localStorage.getItem("userN");
+    document.getElementById("summary-k").textContent = localStorage.getItem("userK");
+    document.getElementById("summary-p").textContent = localStorage.getItem("userP");
+
+    if (crops.length > 0) {
+      const crop = crops[0];
+      document.getElementById("crop-name").textContent = crop;
+      document.getElementById("crop-img").src = `images/${crop.toLowerCase()}.jpg`;
+      document.getElementById("crop-img").alt = crop;
+    } else {
+      document.getElementById("crop-name").textContent = "No crop found";
+    }
+  </script>
+</body>
+</html>

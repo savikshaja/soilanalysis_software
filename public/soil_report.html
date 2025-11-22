@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Soil Analysis Report</title>
+  <link rel="stylesheet" href="soil_report.css" />
+</head>
+<body>
+  <div class="container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <h2>Analyzed Report</h2>
+      <div class="farmer-icon">
+        <i class="fas fa-user-farmer"></i>
+      </div>
+      <div class="user-info">
+        <p><strong>Farmer Name:</strong> <span id="farmerName"></span></p>
+        <p><strong>Soil Sample:</strong> <span id="sampleId"></span></p>
+        <p><strong>Collection Date:</strong> <span id="collectionDate"></span></p>
+      </div>
+      <nav>
+        <ul>
+          <li>Moisture</li>
+          <li>pH value of soil</li>
+          <li>Macro-Nutrients</li>
+          <li>Add Another Sample</li>
+          <li>Overall Sample Report</li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- Main Report -->
+    <main class="report">
+      <section id="moisture-section" class="card hidden">
+        <h3>Moisture</h3>
+        <p>Healthy Moisture Balance</p>
+        <p>Optimal Level of Moisture</p>
+        <div class="moisture-bar">
+          <div id="moisture-fill"></div>
+        </div>
+      </section>
+
+      <section id="ph-section" class="card hidden">
+        <h3>pH Value of Soil</h3>
+        <p>Optimal pH</p>
+        <p>Ideal condition, supports healthy crop growth</p>
+        <div class="ph-display" id="ph-value"></div>
+      </section>
+
+      <section id="nutrient-section" class="card hidden">
+        <h3>Macro-Nutrients</h3>
+        <canvas id="nutrientChart" width="250" height="250"></canvas>
+      </section>
+      <div class="action-buttons">
+  <button onclick="window.location.href='check_list.html'">Check Another Sample</button>
+  <button onclick="downloadPDF()">Download PDF</button>
+</div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    const data = JSON.parse(localStorage.getItem("soilData"));
+    const selected = JSON.parse(localStorage.getItem("selectedItems"));
+    const user = JSON.parse(localStorage.getItem("userInfo"));
+
+    // Populate sidebar
+    document.getElementById("farmerName").innerText = user.name;
+    document.getElementById("sampleId").innerText = user.sampleId;
+    document.getElementById("collectionDate").innerText = user.collectionDate;
+
+    // Moisture
+    if (selected.includes("Moisture") && data.Moisture !== undefined) {
+      document.getElementById("moisture-section").classList.remove("hidden");
+      const fill = document.getElementById("moisture-fill");
+      fill.style.width = data.Moisture + "%";
+      fill.innerText = data.Moisture + "%";
+    }
+
+    // pH
+    if (selected.includes("pH") && data.pH !== undefined) {
+      document.getElementById("ph-section").classList.remove("hidden");
+      document.getElementById("ph-value").innerText = "pH: " + data.pH;
+    }
+
+    // NPK
+    if (selected.includes("Macro Nutrients") &&
+        data.Nitrogen !== undefined &&
+        data.Phosphorus !== undefined &&
+        data.Potassium !== undefined) {
+      document.getElementById("nutrient-section").classList.remove("hidden");
+      const ctx = document.getElementById("nutrientChart").getContext("2d");
+      new Chart(ctx, {
+        type: "doughnut",
+        data: {
+          labels: ["Nitrogen", "Phosphorus", "Potassium"],
+          datasets: [{
+            data: [data.Nitrogen, data.Phosphorus, data.Potassium],
+            backgroundColor: ["#4caf50", "#2196f3", "#ff9800"]
+          }]
+        }
+      });
+    }
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+ <script>
+  function downloadPDF() {
+    const element = document.getElementById("reportContent");
+    const opt = {
+      margin:       0.5,
+      filename:     'soil_analysis_report.pdf',
+      image:        { type: 'jpeg', quality: 0.98 },
+      html2canvas:  { scale: 2 },
+      jsPDF:        { unit: 'in', format: 'a4', orientation: 'portrait' }
+    };
+    html2pdf().set(opt).from(element).save();
+  }
+</script>
+</body>
+</html>

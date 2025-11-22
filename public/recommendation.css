@@ -1,0 +1,68 @@
+body, html {
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', sans-serif;
+  height: 100%;
+}
+
+.recommendation-bg {
+  background: url('https://c1.wallpaperflare.com/preview/753/523/736/field-agriculture-farm-landscape-panorama-nature.jpg') no-repeat center center/cover;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.recommendation-form {
+  background-color: rgba(0, 0, 0, 0.7);
+  padding: 2rem;
+  border-radius: 10px;
+  max-width: 500px;
+  width: 90%;
+  color: white;
+}
+
+.recommendation-form h2 {
+  margin-bottom: 0.5rem;
+  font-size: 1.5rem;
+}
+
+.recommendation-form p {
+  margin-bottom: 1.5rem;
+  font-size: 1rem;
+}
+
+label {
+  display: block;
+  margin-top: 1rem;
+  font-weight: bold;
+}
+
+input {
+  width: 100%;
+  padding: 0.5rem;
+  margin-top: 0.25rem;
+  border: none;
+  border-radius: 5px;
+}
+
+.recommend-btn-container {
+  text-align: center;
+  margin-top: 2rem;
+}
+
+.recommend-btn {
+  background-color: #ff9800;
+  color: white;
+  padding: 0.75rem 1.5rem;
+  border: none;
+  border-radius: 5px;
+  font-weight: bold;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.recommend-btn:hover {
+  background-color: #e68900;
+}

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Soil Collection Details</title>
+  <link rel="stylesheet" href="soil_styles.css" />
+</head>
+<body>
+  <div class="background">
+    <div class="form-box">
+      <h2>Soil Collection Details</h2>
+      <p>Please enter details of the soil sample for accurate analysis.</p>
+      <form>
+        <label for="fieldName">Field Name</label>
+        <input type="text" id="fieldName" name="fieldName" required />
+
+        <label for="ownerName">Owner / Farmer Name</label>
+        <input type="text" id="ownerName" name="ownerName" required />
+
+        <label for="fieldArea">Field Area</label>
+        <input type="text" id="fieldArea" name="fieldArea" required />
+
+        <label for="sampleNumber">Soil Sample Number</label>
+        <input type="text" id="sampleNumber" name="sampleNumber" required />
+
+        <label for="sampleDate">Soil Sample Date</label>
+        <input type="date" id="sampleDate" name="sampleDate" required />
+
+       <div class="form-buttons">
+        <a href="check_list.html" class="start-btn">Start Analysis</a>
+        <a href="index.html" class="cancel-btn">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</body>
+</html>
