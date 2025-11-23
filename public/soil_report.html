@@ -5,9 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Soil Analysis Report</title>
   <link rel="stylesheet" href="soil_report.css" />
+  <!-- Font Awesome for farmer icon -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 </head>
 <body>
-  <div class="container">
+  <div class="container" id="reportContent">
     <!-- Sidebar -->
     <aside class="sidebar">
       <h2>Analyzed Report</h2>
@@ -52,23 +54,28 @@
         <h3>Macro-Nutrients</h3>
         <canvas id="nutrientChart" width="250" height="250"></canvas>
       </section>
+
       <div class="action-buttons">
-  <button onclick="window.location.href='check_list.html'">Check Another Sample</button>
-  <button onclick="downloadPDF()">Download PDF</button>
-</div>
+        <button onclick="window.location.href='check_list.html'">Check Another Sample</button>
+        <button onclick="downloadPDF()">Download PDF</button>
+      </div>
     </main>
   </div>
 
+  <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- html2pdf.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
   <script>
     const data = JSON.parse(localStorage.getItem("soilData"));
     const selected = JSON.parse(localStorage.getItem("selectedItems"));
     const user = JSON.parse(localStorage.getItem("userInfo"));
 
     // Populate sidebar
-    document.getElementById("farmerName").innerText = user.name;
-    document.getElementById("sampleId").innerText = user.sampleId;
-    document.getElementById("collectionDate").innerText = user.collectionDate;
+    document.getElementById("farmerName").innerText = user?.name || "";
+    document.getElementById("sampleId").innerText = user?.sampleId || "";
+    document.getElementById("collectionDate").innerText = user?.collectionDate || "";
 
     // Moisture
     if (selected.includes("Moisture") && data.Moisture !== undefined) {
@@ -84,38 +91,56 @@
       document.getElementById("ph-value").innerText = "pH: " + data.pH;
     }
 
-    // NPK
-    if (selected.includes("Macro Nutrients") &&
-        data.Nitrogen !== undefined &&
-        data.Phosphorus !== undefined &&
-        data.Potassium !== undefined) {
-      document.getElementById("nutrient-section").classList.remove("hidden");
-      const ctx = document.getElementById("nutrientChart").getContext("2d");
-      new Chart(ctx, {
-        type: "doughnut",
-        data: {
-          labels: ["Nitrogen", "Phosphorus", "Potassium"],
-          datasets: [{
-            data: [data.Nitrogen, data.Phosphorus, data.Potassium],
-            backgroundColor: ["#4caf50", "#2196f3", "#ff9800"]
-          }]
-        }
-      });
+    // NPK (dynamic display only if sent)
+    if (selected.includes("Macro Nutrients")) {
+      const nutrientLabels = [];
+      const nutrientValues = [];
+      const nutrientColors = [];
+
+      if (data.Nitrogen !== undefined) {
+        nutrientLabels.push("Nitrogen");
+        nutrientValues.push(data.Nitrogen);
+        nutrientColors.push("#4caf50");
+      }
+      if (data.Phosphorus !== undefined) {
+        nutrientLabels.push("Phosphorus");
+        nutrientValues.push(data.Phosphorus);
+        nutrientColors.push("#2196f3");
+      }
+      if (data.Potassium !== undefined) {
+        nutrientLabels.push("Potassium");
+        nutrientValues.push(data.Potassium);
+        nutrientColors.push("#ff9800");
+      }
+
+      if (nutrientValues.length > 0) {
+        document.getElementById("nutrient-section").classList.remove("hidden");
+        const ctx = document.getElementById("nutrientChart").getContext("2d");
+        new Chart(ctx, {
+          type: "doughnut",
+          data: {
+            labels: nutrientLabels,
+            datasets: [{
+              data: nutrientValues,
+              backgroundColor: nutrientColors
+            }]
+          }
+        });
+      }
+    }
+
+    // PDF Export
+    function downloadPDF() {
+      const element = document.getElementById("reportContent");
+      const opt = {
+        margin: 0.5,
+        filename: 'soil_analysis_report.pdf',
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+      };
+      html2pdf().set(opt).from(element).save();
     }
   </script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
- <script>
-  function downloadPDF() {
-    const element = document.getElementById("reportContent");
-    const opt = {
-      margin:       0.5,
-      filename:     'soil_analysis_report.pdf',
-      image:        { type: 'jpeg', quality: 0.98 },
-      html2canvas:  { scale: 2 },
-      jsPDF:        { unit: 'in', format: 'a4', orientation: 'portrait' }
-    };
-    html2pdf().set(opt).from(element).save();
-  }
-</script>
 </body>
 </html>
